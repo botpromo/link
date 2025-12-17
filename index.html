@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hack Tool APK</title>
+  <style>
+    *{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at top,#0f2027,#203a43,#2c5364)}
+    .bg-grid{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,255,170,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,170,.08) 1px,transparent 1px);background-size:24px 24px;animation:move 18s linear infinite;opacity:.35}
+    @keyframes move{to{background-position:240px 240px}}
+
+    .card{width:380px;max-width:95%;background:#0b0f14;color:#e6f1ff;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+    .header{padding:22px;text-align:center;background:linear-gradient(90deg,#00ffa3,#00c2ff)}
+    .header h1{margin:0;font-size:22px;color:#001}
+
+    .hero{padding:18px;text-align:center}
+    .hero img{width:120px;height:120px;border-radius:16px;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.6);animation:float 3s ease-in-out infinite}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    .pulse{animation:pulse 1.8s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,255,163,.5)}70%{box-shadow:0 0 0 18px rgba(0,255,163,0)}100%{box-shadow:0 0 0 0 rgba(0,255,163,0)}}
+
+    .content{padding:18px}
+    .btn{width:100%;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:bold;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,#00ffa3,#00c2ff);color:#001}
+    .btn-ghost{background:#0f1620;color:#00ffa3;border:1px solid #1b2430}
+    .hidden{display:none}
+
+    .task{display:flex;align-items:center;justify-content:space-between;border:1px solid #1b2430;border-radius:12px;padding:12px;margin-bottom:10px;background:#0f1620}
+    .task a{color:#00ffa3;text-decoration:none;font-weight:bold}
+    .tick{color:#00ffa3;font-weight:bold;text-align:center;margin:10px 0}
+
+    .loader{height:6px;background:#0f1620;border-radius:6px;overflow:hidden;margin:10px 0}
+    .loader span{display:block;height:100%;width:0;background:linear-gradient(90deg,#00ffa3,#00c2ff);animation:load 2s forwards}
+    @keyframes load{to{width:100%}}
+
+    /* PANEL */
+    .panel{padding:16px}
+    .panel h3{margin:0 0 10px}
+    .panel input{width:100%;padding:10px;border-radius:10px;border:1px solid #1b2430;background:#0f1620;color:#e6f1ff;margin-bottom:8px}
+    .panel .row{display:flex;gap:8px}
+    .panel .row input{flex:1}
+    .list{margin-top:10px}
+    .list .item{display:flex;justify-content:space-between;align-items:center;border:1px dashed #1b2430;border-radius:10px;padding:8px;margin-bottom:6px}
+    .badge{font-size:12px;color:#00ffa3}
+  </style>
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<div class="card">
+  <div class="header"><h1>HACK TOOL APK</h1></div>
+
+  <!-- PAGE 1 -->
+  <div id="page1" class="hero">
+    <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=400" alt="hack" />
+    <h3>Advanced Hack Utility</h3>
+    <p>Fast • Secure • Auto</p>
+    <button id="getHackBtn" class="btn btn-primary pulse">GET HACK</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="openPanel()">OPEN PANEL</button>
+  </div>
+
+  <!-- PAGE 2 TASKS -->
+  <div id="page2" class="content hidden">
+    <h3>Complete verification</h3>
+    <div id="tasks"></div>
+    <div id="ok" class="tick hidden">✔ Verified</div>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div id="page3" class="content hidden">
+    <h3>Verification Complete</h3>
+    <div class="loader"><span></span></div>
+    <div class="tick">✔ All channels joined</div>
+    <a href="https://t.me/tebbebdbdj" target="_blank" class="btn btn-primary">OPEN HACK LINK</a>
+  </div>
+
+  <!-- PANEL -->
+  <div id="panel" class="panel hidden">
+    <h3>Admin Panel</h3>
+    <div class="row">
+      <input id="chName" placeholder="Channel Name" />
+      <input id="chLink" placeholder="Telegram Link" />
+    </div>
+    <button class="btn btn-primary" onclick="addChannel()">ADD CHANNEL</button>
+    <div class="list" id="panelList"></div>
+    <button class="btn btn-ghost" style="margin-top:10px" onclick="saveAndBack()">SAVE & BACK</button>
+  </div>
+</div>
+
+<script>
+  // DATA (editable via panel)
+  let channels = [
+    {name:'Join Channel 1', link:'https://t.me/+AQW2T-3s36Y0OWE1'},
+    {name:'Join Channel 2', link:'https://t.me/+xyfHXKLZalsyMmM1'},
+    {name:'Join Channel 3', link:'https://t.me/+PBO33qlkJhdmZTM1'},
+    {name:'Join Channel 4', link:'https://t.me/+lIgIbF3Mj90yZWNl'},
+    {name:'Join Channel 5', link:'https://t.me/addlist/dPBc2s0xOOUwYzk1'},
+  ];
+  let joined = [];
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('getHackBtn').addEventListener('click', goTask);
+    renderTasks();
+  });
+
+  function goTask(){
+    joined = channels.map(()=>false);
+    document.getElementById('page1').classList.add('hidden');
+    document.getElementById('panel').classList.add('hidden');
+    document.getElementById('page2').classList.remove('hidden');
+  }
+
+  function renderTasks(){
+    const box = document.getElementById('tasks');
+    box.innerHTML = '';
+    channels.forEach((c,i)=>{
+      const d = document.createElement('div');
+      d.className='task';
+      d.innerHTML = `<span>${c.name}</span><a href="${c.link}" target="_blank">Join</a>`;
+      const a = d.querySelector('a');
+      a.addEventListener('click',()=>verify(i,a));
+      box.appendChild(d);
+    });
+  }
+
+  function verify(i,el){
+    joined[i]=true;
+    el.textContent='Joined ✔';
+    el.style.pointerEvents='none';
+    if(joined.every(v=>v)){
+      document.getElementById('ok').classList.remove('hidden');
+      setTimeout(()=>{
+        document.getElementById('page2').classList.add('hidden');
+        document.getElementById('page3').classList.remove('hidden');
+      },800);
+    }
+  }
+
+  // PANEL
+  function openPanel(){
+    document.getElementById('page1').classList.add('hidden');
+    document.getElementById('page2').classList.add('hidden');
+    document.getElementById('page3').classList.add('hidden');
+    document.getElementById('panel').classList.remove('hidden');
+    renderPanel();
+  }
+
+  function renderPanel(){
+    const p = document.getElementById('panelList');
+    p.innerHTML='';
+    channels.forEach((c,i)=>{
+      const it = document.createElement('div');
+      it.className='item';
+      it.innerHTML = `<span>${c.name}</span><span class="badge">${i+1}</span>`;
+      p.appendChild(it);
+    });
+  }
+
+  function addChannel(){
+    const n = document.getElementById('chName').value.trim();
+    const l = document.getElementById('chLink').value.trim();
+    if(!n || !l) return;
+    channels.push({name:n, link:l});
+    document.getElementById('chName').value='';
+    document.getElementById('chLink').value='';
+    renderPanel();
+    renderTasks();
+  }
+
+  function saveAndBack(){
+    document.getElementById('panel').classList.add('hidden');
+    document.getElementById('page1').classList.remove('hidden');
+  }
+</script>
+</body>
+</html>
+
